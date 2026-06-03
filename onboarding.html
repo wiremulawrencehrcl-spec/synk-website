@@ -1,0 +1,1948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Synk — Operations Intelligence Onboarding</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,800;9..144,900&family=Sora:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* matched to the Project Synk showcase — neutral charcoal-black + teal */
+      --background: #0A0B0D;
+      --foreground: #F2F4F8;
+      --card: #111419;
+      --panel2: #161A21;
+      --panel3: #1C212A;
+      --border: rgba(255,255,255,0.10);
+      --border-strong: rgba(255,255,255,0.20);
+      --border-subtle: rgba(255,255,255,0.06);
+      --muted: #9AA3B2;
+      --muted-foreground: #C3CAD6;
+      --foreground-dim: #5C6470;
+      --accent: #46E0C0;          /* teal — primary (dark text on top) */
+      --accent-light: rgba(70,224,192,0.14);
+      --accent-edge: rgba(70,224,192,0.42);
+      --teal: #46E0C0;            /* signal / tech accent */
+      --sand-bright: #F6CE86;     /* kept for the gold gradient word */
+      --ember: #E0794A;
+      --success: #46E0C0;
+      --warning: #E6B566;
+      --danger: #E0795A;
+      --radius: 14px;
+      --font-sans: 'Sora', system-ui, sans-serif;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--background);
+      color: var(--foreground);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+    /* ── Animations ── */
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes shimmer {
+      from { background-position: -200% 0; }
+      to   { background-position: 200% 0; }
+    }
+    @keyframes badge-pulse {
+      0%,100% { opacity: 1; } 50% { opacity: 0.5; }
+    }
+    @keyframes scale-in {
+      from { opacity: 0; transform: scale(0.96); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes check-draw {
+      from { stroke-dashoffset: 40; }
+      to   { stroke-dashoffset: 0; }
+    }
+
+    .animate-fade-in { animation: 0.4s ease-out fade-in both; }
+    .animate-fade-in-up { animation: 0.5s ease-out fade-in-up both; }
+    .animate-scale-in { animation: 0.35s ease-out scale-in both; }
+
+    .stagger > * { opacity: 0; animation: 0.45s ease-out fade-in-up both; }
+    .stagger > *:nth-child(1) { animation-delay: 0ms; }
+    .stagger > *:nth-child(2) { animation-delay: 60ms; }
+    .stagger > *:nth-child(3) { animation-delay: 120ms; }
+    .stagger > *:nth-child(4) { animation-delay: 180ms; }
+    .stagger > *:nth-child(5) { animation-delay: 240ms; }
+    .stagger > *:nth-child(6) { animation-delay: 300ms; }
+    .stagger > *:nth-child(7) { animation-delay: 360ms; }
+
+    /* ── SCREEN SYSTEM ── */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* ═══════════════════════════════
+       HERO SCREEN
+    ═══════════════════════════════ */
+    #screen-hero {
+      min-height: 100vh;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    #screen-hero.active { display: flex; }
+
+    /* Subtle radial glow behind hero */
+    #screen-hero::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 800px; height: 500px;
+      background: radial-gradient(ellipse at center top, rgba(107,124,255,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      max-width: 600px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Logo mark */
+    .logo-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px; height: 52px;
+      background: var(--accent);
+      border-radius: 12px;
+      margin-bottom: 28px;
+    }
+    .logo-mark svg { width: 28px; height: 28px; fill: white; }
+
+    .logo-wordmark {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 40px;
+    }
+    .logo-text {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--foreground);
+    }
+    .logo-dot { color: var(--accent); }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+
+    .hero-headline {
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: var(--foreground);
+      margin-bottom: 20px;
+    }
+    .hero-headline .accent { color: var(--accent); }
+
+    .hero-subheadline {
+      font-size: 16px;
+      color: var(--muted-foreground);
+      line-height: 1.7;
+      max-width: 460px;
+      margin: 0 auto 36px;
+    }
+
+    /* Social proof badges */
+    .hero-badges {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel3);
+      color: var(--muted-foreground);
+    }
+    .badge-accent {
+      border-color: var(--accent-edge);
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+    .badge-pulse-dot {
+      display: inline-block;
+      width: 5px; height: 5px;
+      background: var(--success);
+      border-radius: 50%;
+      margin-right: 6px;
+      animation: badge-pulse 2s ease-in-out infinite;
+      vertical-align: middle;
+    }
+
+    /* CTA button */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      background: var(--accent);
+      color: white;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: -0.01em;
+      font-family: var(--font-sans);
+    }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary svg { width: 16px; height: 16px; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      background: transparent;
+      color: var(--muted-foreground);
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: var(--font-sans);
+    }
+    .btn-secondary:hover { background: var(--panel2); color: var(--foreground); border-color: var(--border-strong); }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: var(--font-sans);
+    }
+    .btn-ghost:hover { color: var(--foreground); background: var(--panel2); }
+
+    .hero-time {
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--foreground-dim);
+    }
+    .hero-time strong { color: var(--muted); }
+
+    .hero-proof {
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+    .proof-item {
+      text-align: center;
+    }
+    .proof-value {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--foreground);
+      letter-spacing: -0.02em;
+    }
+    .proof-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 3px;
+    }
+    .proof-divider {
+      width: 1px; height: 36px;
+      background: var(--border);
+    }
+
+    /* ═══════════════════════════════
+       FORM HEADER (sticky)
+    ═══════════════════════════════ */
+    #form-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(5,7,12,0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 24px;
+    }
+    .form-header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .header-logo {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      flex-shrink: 0;
+      color: var(--foreground);
+    }
+    .header-logo span { color: var(--accent); }
+
+    /* Progress bar */
+    .progress-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .progress-track {
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+    .progress-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--foreground-dim);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-align: right;
+    }
+
+    /* Step dots */
+    .step-dots {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .step-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      transition: all 0.25s;
+    }
+    .step-dot.active { background: var(--accent); transform: scale(1.3); }
+    .step-dot.done { background: var(--success); }
+
+    /* ═══════════════════════════════
+       FORM SCREEN
+    ═══════════════════════════════ */
+    #screen-form {
+      display: none;
+      padding-top: 80px;
+      padding-bottom: 60px;
+      min-height: 100vh;
+    }
+    #screen-form.active { display: block; }
+
+    .form-body {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 24px 0;
+    }
+
+    /* Step panel */
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    /* Step heading */
+    .step-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .step-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+    .step-subtitle {
+      font-size: 14px;
+      color: var(--muted-foreground);
+      line-height: 1.65;
+      margin-bottom: 32px;
+    }
+
+    /* Card wrapper */
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 16px;
+    }
+    .form-card + .form-card { margin-top: 0; }
+
+    /* Panel header (Monavale style) */
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Form fields */
+    .field-group {
+      margin-bottom: 20px;
+    }
+    .field-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .field-required { color: var(--accent); margin-left: 3px; }
+
+    input[type=text],
+    input[type=email],
+    input[type=tel],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--panel2);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      color: var(--foreground);
+      padding: 11px 14px;
+      font-size: 14px;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      -webkit-appearance: none;
+    }
+    input::placeholder, textarea::placeholder { color: var(--foreground-dim); }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-edge);
+      box-shadow: 0 0 0 3px rgba(107,124,255,0.08);
+    }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a95b0' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+    select option { background: var(--panel2); }
+    textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--foreground-dim);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    /* Two column grid */
+    .field-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* ── Chip selectors ── */
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip-option {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 8px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      background: var(--panel3);
+      color: var(--muted-foreground);
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .chip-option:hover {
+      border-color: var(--accent-edge);
+      background: var(--panel2);
+      color: var(--foreground);
+    }
+    .chip-option.selected {
+      border-color: var(--accent-edge);
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+    .chip-option .chip-check {
+      display: inline-block;
+      width: 12px; height: 12px;
+      border: 1px solid currentColor;
+      border-radius: 3px;
+      margin-right: 6px;
+      vertical-align: middle;
+      position: relative;
+      top: -1px;
+      transition: all 0.15s;
+    }
+    .chip-option.selected .chip-check {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .chip-option.selected .chip-check::after {
+      content: '';
+      position: absolute;
+      top: 1px; left: 3px;
+      width: 4px; height: 7px;
+      border: 1.5px solid white;
+      border-top: none;
+      border-left: none;
+      transform: rotate(45deg);
+    }
+
+    /* ── Radio style single-select ── */
+    .radio-grid { display: flex; flex-direction: column; gap: 8px; }
+    .radio-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel2);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .radio-option:hover { border-color: var(--border-strong); background: var(--panel3); }
+    .radio-option.selected { border-color: var(--accent-edge); background: var(--accent-light); }
+    .radio-dot {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 0.15s;
+      position: relative;
+    }
+    .radio-option.selected .radio-dot {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+    .radio-option.selected .radio-dot::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      width: 6px; height: 6px;
+      background: white;
+      border-radius: 50%;
+    }
+    .radio-content {}
+    .radio-title { font-size: 14px; font-weight: 600; color: var(--foreground); margin-bottom: 2px; }
+    .radio-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    /* ── Hours slider ── */
+    .slider-wrap { padding: 8px 0; }
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      background: var(--border-strong);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px; height: 18px;
+      background: var(--accent);
+      border-radius: 50%;
+      border: 2px solid var(--background);
+      box-shadow: 0 0 0 2px var(--accent);
+      cursor: pointer;
+    }
+    input[type=range]::-moz-range-thumb {
+      width: 18px; height: 18px;
+      background: var(--accent);
+      border-radius: 50%;
+      border: 2px solid var(--background);
+    }
+    .slider-value {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--foreground);
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .slider-unit { font-size: 13px; color: var(--muted); font-weight: 400; }
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--foreground-dim);
+      margin-top: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Form nav */
+    .form-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .form-nav-right { display: flex; gap: 10px; align-items: center; }
+
+    /* Optional label */
+    .optional-tag {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--foreground-dim);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1px 5px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 24px 0;
+    }
+
+    /* ═══════════════════════════════
+       COMPLETION SCREEN
+    ═══════════════════════════════ */
+    #screen-complete {
+      display: none;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px;
+      flex-direction: column;
+    }
+    #screen-complete.active { display: flex; }
+
+    .complete-inner {
+      max-width: 640px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .complete-icon {
+      width: 64px; height: 64px;
+      background: rgba(52,211,153,0.12);
+      border: 1px solid rgba(52,211,153,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 28px;
+      animation: scale-in 0.4s ease-out;
+    }
+    .complete-icon svg {
+      width: 30px; height: 30px;
+      stroke: var(--success);
+      stroke-width: 2.5;
+      stroke-dasharray: 40;
+      stroke-dashoffset: 0;
+      animation: check-draw 0.5s ease-out 0.3s both;
+    }
+
+    .complete-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+    .complete-subtitle {
+      font-size: 16px;
+      color: var(--muted-foreground);
+      line-height: 1.7;
+      margin-bottom: 40px;
+    }
+
+    /* Summary card */
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+    .summary-header {
+      background: var(--panel2);
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .summary-body { padding: 4px 0; }
+    .summary-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      gap: 16px;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-key {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      flex-shrink: 0;
+      min-width: 140px;
+      padding-top: 2px;
+    }
+    .summary-value {
+      font-size: 13px;
+      color: var(--muted-foreground);
+      text-align: right;
+      line-height: 1.5;
+    }
+    .summary-value strong { color: var(--foreground); font-weight: 600; }
+
+    /* Next steps */
+    .next-steps {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+    .next-steps-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .next-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .next-step:last-child { margin-bottom: 0; }
+    .next-step-num {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      border: 1px solid var(--accent-edge);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .next-step-content {}
+    .next-step-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+    .next-step-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    /* Complete actions */
+    .complete-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* KPI preview cards */
+    .kpi-preview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .kpi-preview-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-preview-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 100%;
+    }
+    .kpi-preview-card.c-accent::before { background: var(--accent); }
+    .kpi-preview-card.c-success::before { background: var(--success); }
+    .kpi-preview-card.c-warning::before { background: var(--warning); }
+    .kpi-preview-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .kpi-preview-value {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--foreground);
+      letter-spacing: -0.02em;
+    }
+    .kpi-preview-sub { font-size: 11px; color: var(--foreground-dim); margin-top: 2px; }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .field-row-2 { grid-template-columns: 1fr; }
+      .kpi-preview { grid-template-columns: 1fr 1fr; }
+      .hero-proof { gap: 20px; }
+      .step-title { font-size: 22px; }
+      .complete-title { font-size: 26px; }
+    }
+
+    /* ════════ SHOWCASE THEME ALIGNMENT ════════ */
+    /* display type → Fraunces (matches the marketing site) */
+    .hero-headline, .step-title, .complete-title {
+      font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em;
+    }
+    .hero-headline { font-weight: 500; }
+    .logo-text, .header-logo { font-family: var(--font-display); font-weight: 600; }
+    .proof-value, .kpi-preview-value, .slider-value, .complete-title { font-family: var(--font-display); }
+    /* eyebrows / accents → teal signal */
+    .hero-eyebrow, .step-eyebrow { color: var(--teal); }
+    .hero-headline .accent { color: var(--sand-bright); }
+    /* primary button: dark text on sand + showcase hover */
+    .btn-primary { color: #04130F; }
+    .btn-primary:hover { filter: none; background: #63E9D3; box-shadow: 0 14px 40px -10px rgba(70,224,192,0.5); transform: translateY(-2px); }
+    .btn-primary svg { stroke: #04130F; }
+    /* progress + logo mark + dots lean teal */
+    .progress-fill { background: linear-gradient(90deg, var(--teal), var(--sand-bright)); }
+    .logo-mark { background: linear-gradient(135deg, var(--teal), var(--teal-deep, #13A98D)); }
+    .step-dot.active { background: var(--teal); }
+    .step-dot.done { background: var(--teal); }
+    .badge-pulse-dot { background: var(--teal); }
+    /* warm sticky header */
+    #form-header { background: rgba(11,9,7,0.82); border-bottom-color: var(--border); }
+    /* warm hero glow */
+    #screen-hero::before { background: radial-gradient(ellipse at center top, rgba(230,181,102,0.10) 0%, transparent 70%); }
+    /* warm select chevron */
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23A99E89' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+
+    /* ── perpetual network background (same as the showcase) ── */
+    .bg{position:fixed;inset:0;z-index:-3;pointer-events:none;
+      background:radial-gradient(120% 120% at 50% -10%, #14171F 0%, var(--background) 55%, #050607 100%);}
+    #flow{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:0.85;}
+    .grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0.045;mix-blend-mode:overlay;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+    /* ── back-to-site link ── */
+    .backlink{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:11px;
+      letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color 0.2s;}
+    .backlink:hover{color:var(--teal);}
+    .hero-backlink{position:fixed;top:22px;left:24px;z-index:60;}
+    .header-back{margin-right:4px;}
+  </style>
+</head>
+<body>
+
+<div class="bg"></div>
+<canvas id="flow"></canvas>
+<div class="grain"></div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 1: HERO
+══════════════════════════════════════════════ -->
+<div id="screen-hero" class="screen active">
+  <a href="index.html" class="backlink hero-backlink">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Back to site
+  </a>
+  <div class="hero-inner stagger">
+
+    <div class="logo-wordmark">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div class="logo-text">Synk<span class="logo-dot">.</span></div>
+    </div>
+
+    <div class="hero-eyebrow">Operational Automation Platform</div>
+
+    <h1 class="hero-headline">
+      Your site runs on data.<br>
+      <span class="accent">Let's put it to work.</span>
+    </h1>
+
+    <p class="hero-subheadline">
+      Answer a few questions about how your operation runs. We'll use your answers to design a custom Synk deployment — live dashboards, automated reporting, AI-driven admin — built for your site in under two weeks.
+    </p>
+
+    <div class="hero-badges">
+      <span class="badge"><span class="badge-pulse-dot"></span>Live at Monovale Sands</span>
+      <span class="badge"><span class="badge-pulse-dot"></span>Live at HR Cement NZ</span>
+      <span class="badge badge-accent">~5 Minutes</span>
+      <span class="badge">No commitment required</span>
+    </div>
+
+    <div>
+      <button class="btn-primary" onclick="startForm()">
+        Start Your Site Profile
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </button>
+      <div class="hero-time">Takes <strong>~5 minutes</strong> · Your answers stay private</div>
+    </div>
+
+    <div class="hero-proof">
+      <div class="proof-item">
+        <div class="proof-value">2</div>
+        <div class="proof-label">Live Deployments</div>
+      </div>
+      <div class="proof-divider"></div>
+      <div class="proof-item">
+        <div class="proof-value">< 2 weeks</div>
+        <div class="proof-label">To Go Live</div>
+      </div>
+      <div class="proof-divider"></div>
+      <div class="proof-item">
+        <div class="proof-value">30+ hrs</div>
+        <div class="proof-label">Admin Saved / Month</div>
+      </div>
+      <div class="proof-divider"></div>
+      <div class="proof-item">
+        <div class="proof-value">Quarry &amp; Cement</div>
+        <div class="proof-label">Proven</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════
+     STICKY FORM HEADER
+══════════════════════════════════════════════ -->
+<div id="form-header" style="display:none">
+  <div class="form-header-inner">
+    <a href="index.html" class="backlink header-back" title="Back to site"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+    <div class="header-logo">Synk<span>.</span></div>
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:20%"></div>
+      </div>
+      <div class="progress-label" id="progress-label">Step 1 of 5</div>
+    </div>
+    <div class="step-dots" id="step-dots">
+      <div class="step-dot active" id="dot-0"></div>
+      <div class="step-dot" id="dot-1"></div>
+      <div class="step-dot" id="dot-2"></div>
+      <div class="step-dot" id="dot-3"></div>
+      <div class="step-dot" id="dot-4"></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 2: FORM
+══════════════════════════════════════════════ -->
+<div id="screen-form" class="screen">
+  <div class="form-body">
+
+    <!-- ── STEP 1: Your Business ── -->
+    <div class="step-panel active" id="step-0">
+      <div class="stagger">
+        <div class="step-eyebrow">Step 1 of 5</div>
+        <h2 class="step-title">Tell us about your operation</h2>
+        <p class="step-subtitle">The basics about your site — industry, location, and scale. This helps us match the right vertical to your operation.</p>
+      </div>
+
+      <div class="form-card stagger">
+        <div class="panel-header">
+          <span>Company Details</span>
+          <span style="color:var(--accent)">Required</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Company / Organisation Name <span class="field-required">*</span></label>
+          <input type="text" id="f-company" placeholder="e.g. Monovale Sands Ltd" autocomplete="organization" />
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label class="field-label">Site / Facility Name</label>
+            <input type="text" id="f-site" placeholder="e.g. Monovale Quarry" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Region / Location <span class="field-required">*</span></label>
+            <input type="text" id="f-location" placeholder="e.g. Canterbury, NZ" />
+          </div>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field-group">
+            <label class="field-label">Industry <span class="field-required">*</span></label>
+            <select id="f-industry">
+              <option value="">Select your industry…</option>
+              <option>Quarry / Aggregate</option>
+              <option>Cement / Concrete Production</option>
+              <option>Logistics / Transport</option>
+              <option>Manufacturing</option>
+              <option>Mining</option>
+              <option>Asphalt / Roading</option>
+              <option>Waste &amp; Recycling</option>
+              <option>Agriculture / Primary Industry</option>
+              <option>Other Industrial</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Organisation Size</label>
+            <select id="f-size">
+              <option value="">Select…</option>
+              <option>1–10 people</option>
+              <option>11–25 people</option>
+              <option>26–50 people</option>
+              <option>51–100 people</option>
+              <option>100+ people</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">How long have you been operating?</label>
+          <select id="f-years">
+            <option value="">Select…</option>
+            <option>Less than 2 years</option>
+            <option>2–5 years</option>
+            <option>5–10 years</option>
+            <option>10–20 years</option>
+            <option>20+ years</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <div></div>
+        <div class="form-nav-right">
+          <button class="btn-primary" onclick="nextStep()">
+            Next: Current Challenges
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 2: Current Challenges ── -->
+    <div class="step-panel" id="step-1">
+      <div class="stagger">
+        <div class="step-eyebrow">Step 2 of 5</div>
+        <h2 class="step-title">What's wasting your team's time?</h2>
+        <p class="step-subtitle">Select everything that applies. These are the exact problems Synk is built to eliminate — the more honest you are, the better we can target the right solution.</p>
+      </div>
+
+      <div class="form-card stagger">
+        <div class="panel-header">
+          <span>Daily Pain Points</span>
+          <span>Select all that apply</span>
+        </div>
+        <div class="chip-grid" id="chips-pain">
+          <div class="chip-option" onclick="toggleChip(this,'pain')"><span class="chip-check"></span>Morning report preparation</div>
+          <div class="chip-option" onclick="toggleChip(this,'pain')"><span class="chip-check"></span>Chasing data from multiple systems</div>
+          <div class="chip-option" onclick="toggleChip(this,'pain')"><span class="chip-check"></span>Invoice reconciliation</div>
+          <div class="chip-option" onclick="toggleChip(this,'pain')"><span class="chip-check"></span>Unpriced or missing dockets</div>
+          <div class="chip-option" onclick="toggleChip(this,'pain')"><span class="chip-check"></span>Customer billing queries</div>
+          <div class="chip-option" onclick="toggleChip(this,'pain')"><span class="chip-check"></span>Shift handover documentation</div>
+          <div class="chip-option" onclick="toggleChip(this,'pain')"><span class="chip-check"></span>Stock / inventory tracking</div>
+          <div class="chip-option" onclick="toggleChip(this,'pain')"><span class="chip-check"></span>Quality or compliance reporting</div>
+          <div class="chip-option" onclick="toggleChip(this,'pain')"><span class="chip-check"></span>No live visibility of site activity</div>
+          <div class="chip-option" onclick="toggleChip(this,'pain')"><span class="chip-check"></span>Data entered twice (paper + system)</div>
+          <div class="chip-option" onclick="toggleChip(this,'pain')"><span class="chip-check"></span>Supplier price / spec changes missed</div>
+          <div class="chip-option" onclick="toggleChip(this,'pain')"><span class="chip-check"></span>End-of-month reporting overload</div>
+        </div>
+      </div>
+
+      <div class="form-card stagger">
+        <div class="panel-header">
+          <span>Admin Hours Per Week</span>
+          <span>Your estimate</span>
+        </div>
+        <div class="slider-wrap">
+          <div class="slider-value" id="hours-display">5 <span class="slider-unit">hrs / week</span></div>
+          <input type="range" id="f-hours" min="1" max="40" value="5" step="1"
+            oninput="document.getElementById('hours-display').innerHTML = this.value + ' <span class=\'slider-unit\'>hrs / week</span>'" />
+          <div class="slider-labels">
+            <span>1 hr</span>
+            <span>20 hrs</span>
+            <span>40+ hrs</span>
+          </div>
+        </div>
+        <p class="field-hint" style="margin-top:16px">Include time spent on manual data entry, reporting, chasing records, and anything else that could be automated.</p>
+      </div>
+
+      <div class="form-card stagger">
+        <div class="panel-header"><span>In Your Own Words</span><span class="optional-tag">Optional</span></div>
+        <div class="field-group">
+          <label class="field-label">Where does data get lost or delayed at your site?</label>
+          <textarea id="f-pain-detail" placeholder="e.g. Dockets come in on paper at end of day, we have to manually enter them into the spreadsheet, then someone checks them against the weighbridge report — usually the next morning…"></textarea>
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <button class="btn-ghost" onclick="prevStep()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Back
+        </button>
+        <div class="form-nav-right">
+          <button class="btn-primary" onclick="nextStep()">
+            Next: Your Goals
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 3: Goals ── -->
+    <div class="step-panel" id="step-2">
+      <div class="stagger">
+        <div class="step-eyebrow">Step 3 of 5</div>
+        <h2 class="step-title">What does success look like for you?</h2>
+        <p class="step-subtitle">Choose the outcomes that matter most to your business. We'll prioritise these when designing your deployment.</p>
+      </div>
+
+      <div class="form-card stagger">
+        <div class="panel-header">
+          <span>Desired Outcomes</span>
+          <span>Select your top priorities</span>
+        </div>
+        <div class="chip-grid" id="chips-goals">
+          <div class="chip-option" onclick="toggleChip(this,'goals')"><span class="chip-check"></span>Real-time visibility of operations</div>
+          <div class="chip-option" onclick="toggleChip(this,'goals')"><span class="chip-check"></span>Automated daily briefs</div>
+          <div class="chip-option" onclick="toggleChip(this,'goals')"><span class="chip-check"></span>Automated shift reports</div>
+          <div class="chip-option" onclick="toggleChip(this,'goals')"><span class="chip-check"></span>Faster, more accurate invoicing</div>
+          <div class="chip-option" onclick="toggleChip(this,'goals')"><span class="chip-check"></span>Fewer errors in dockets &amp; records</div>
+          <div class="chip-option" onclick="toggleChip(this,'goals')"><span class="chip-check"></span>AI-assisted admin &amp; reporting</div>
+          <div class="chip-option" onclick="toggleChip(this,'goals')"><span class="chip-check"></span>Mobile &amp; TV dashboards</div>
+          <div class="chip-option" onclick="toggleChip(this,'goals')"><span class="chip-check"></span>Compliance &amp; audit trail</div>
+          <div class="chip-option" onclick="toggleChip(this,'goals')"><span class="chip-check"></span>Reduce reliance on key individuals</div>
+          <div class="chip-option" onclick="toggleChip(this,'goals')"><span class="chip-check"></span>Better data for pricing decisions</div>
+        </div>
+      </div>
+
+      <div class="form-card stagger">
+        <div class="panel-header"><span>Timeline &amp; Urgency</span></div>
+        <div class="field-group">
+          <label class="field-label">When do you need this solved? <span class="field-required">*</span></label>
+          <div class="radio-grid" id="radio-timeline">
+            <div class="radio-option" onclick="selectRadio(this,'timeline')">
+              <div class="radio-dot"></div>
+              <div class="radio-content">
+                <div class="radio-title">As soon as possible</div>
+                <div class="radio-desc">This is costing us real time and money right now</div>
+              </div>
+            </div>
+            <div class="radio-option" onclick="selectRadio(this,'timeline')">
+              <div class="radio-dot"></div>
+              <div class="radio-content">
+                <div class="radio-title">Within the next 1–3 months</div>
+                <div class="radio-desc">Planning ahead — we know this needs fixing soon</div>
+              </div>
+            </div>
+            <div class="radio-option" onclick="selectRadio(this,'timeline')">
+              <div class="radio-dot"></div>
+              <div class="radio-content">
+                <div class="radio-title">Within the next 6 months</div>
+                <div class="radio-desc">Exploring options, no rush</div>
+              </div>
+            </div>
+            <div class="radio-option" onclick="selectRadio(this,'timeline')">
+              <div class="radio-dot"></div>
+              <div class="radio-content">
+                <div class="radio-title">Just researching for now</div>
+                <div class="radio-desc">Early stage — no commitment, just curious</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="field-group" style="margin-top:20px">
+          <label class="field-label">What's driving the urgency? <span class="optional-tag">Optional</span></label>
+          <textarea id="f-urgency" placeholder="e.g. We're growing fast and the current manual process won't scale. End of FY is coming up and we want cleaner reporting…" style="min-height:70px"></textarea>
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <button class="btn-ghost" onclick="prevStep()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Back
+        </button>
+        <div class="form-nav-right">
+          <button class="btn-primary" onclick="nextStep()">
+            Next: Your Tech Setup
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 4: Tech Setup ── -->
+    <div class="step-panel" id="step-3">
+      <div class="stagger">
+        <div class="step-eyebrow">Step 4 of 5</div>
+        <h2 class="step-title">How does data move through your site today?</h2>
+        <p class="step-subtitle">Understanding your current tools tells us which Synk adapters you'll need and what we can connect to on day one.</p>
+      </div>
+
+      <div class="form-card stagger">
+        <div class="panel-header">
+          <span>Your data sources</span>
+          <span>Select all that apply</span>
+        </div>
+        <div class="chip-grid" id="chips-capture">
+          <div class="chip-option" onclick="toggleChip(this,'capture')"><span class="chip-check"></span>Paper dockets / manual forms</div>
+          <div class="chip-option" onclick="toggleChip(this,'capture')"><span class="chip-check"></span>CSV / Excel spreadsheets</div>
+          <div class="chip-option" onclick="toggleChip(this,'capture')"><span class="chip-check"></span>Weighbridge (IPOT, Loadrite, other)</div>
+          <div class="chip-option" onclick="toggleChip(this,'capture')"><span class="chip-check"></span>SharePoint / Microsoft Teams</div>
+          <div class="chip-option" onclick="toggleChip(this,'capture')"><span class="chip-check"></span>Accounting software (Xero, MYOB, etc.)</div>
+          <div class="chip-option" onclick="toggleChip(this,'capture')"><span class="chip-check"></span>Quality lab system</div>
+          <div class="chip-option" onclick="toggleChip(this,'capture')"><span class="chip-check"></span>ERP or job management system</div>
+          <div class="chip-option" onclick="toggleChip(this,'capture')"><span class="chip-check"></span>WhatsApp / SMS / email</div>
+          <div class="chip-option" onclick="toggleChip(this,'capture')"><span class="chip-check"></span>Custom internal system</div>
+          <div class="chip-option" onclick="toggleChip(this,'capture')"><span class="chip-check"></span>PLC / SCADA / sensor data</div>
+        </div>
+      </div>
+
+      <div class="form-card stagger">
+        <div class="panel-header"><span>Your Systems</span><span class="optional-tag">Optional but helpful</span></div>
+        <div class="field-group">
+          <label class="field-label">What named systems or software do you use?</label>
+          <textarea id="f-systems" placeholder="e.g. IPOT for weighbridge, Xero for invoicing, Excel for daily shift logs, email for customer comms, Teams for documents…" style="min-height:80px"></textarea>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Do you have any dashboards or reporting tools today?</label>
+          <div class="radio-grid" id="radio-dashboards" style="flex-direction:row;gap:8px">
+            <div class="radio-option" onclick="selectRadio(this,'dashboards')" style="flex:1">
+              <div class="radio-dot"></div>
+              <div class="radio-title">Yes</div>
+            </div>
+            <div class="radio-option" onclick="selectRadio(this,'dashboards')" style="flex:1">
+              <div class="radio-dot"></div>
+              <div class="radio-title">Partial</div>
+            </div>
+            <div class="radio-option" onclick="selectRadio(this,'dashboards')" style="flex:1">
+              <div class="radio-dot"></div>
+              <div class="radio-title">No</div>
+            </div>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Anything else about your setup we should know? <span class="optional-tag">Optional</span></label>
+          <textarea id="f-setup-notes" placeholder="e.g. We have a local network on-site, no public internet connection at the weighbridge. Night shift doesn't have access to the office computer…" style="min-height:70px"></textarea>
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <button class="btn-ghost" onclick="prevStep()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Back
+        </button>
+        <div class="form-nav-right">
+          <button class="btn-primary" onclick="nextStep()">
+            Almost done
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 5: Contact ── -->
+    <div class="step-panel" id="step-4">
+      <div class="stagger">
+        <div class="step-eyebrow">Step 5 of 5</div>
+        <h2 class="step-title">Last step — how do we reach you?</h2>
+        <p class="step-subtitle">We'll review your profile and get back to you within one business day. No spam, no sales calls unless you want one.</p>
+      </div>
+
+      <div class="form-card stagger">
+        <div class="panel-header"><span>Your Details</span></div>
+        <div class="field-row-2">
+          <div class="field-group">
+            <label class="field-label">Your Name <span class="field-required">*</span></label>
+            <input type="text" id="f-name" placeholder="First and last name" autocomplete="name" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Job Title</label>
+            <input type="text" id="f-title" placeholder="e.g. Operations Manager" autocomplete="organization-title" />
+          </div>
+        </div>
+        <div class="field-row-2">
+          <div class="field-group">
+            <label class="field-label">Email Address <span class="field-required">*</span></label>
+            <input type="email" id="f-email" placeholder="you@company.co.nz" autocomplete="email" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Phone Number <span class="optional-tag">Optional</span></label>
+            <input type="tel" id="f-phone" placeholder="+64 21 000 0000" autocomplete="tel" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Best time for a call</label>
+          <select id="f-calltime">
+            <option value="">Select a preference…</option>
+            <option>Early morning (7–9am)</option>
+            <option>Morning (9am–12pm)</option>
+            <option>Afternoon (12–3pm)</option>
+            <option>Late afternoon (3–5pm)</option>
+            <option>Flexible — any time works</option>
+            <option>I prefer email over a call</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-card stagger">
+        <div class="panel-header"><span>Anything Else?</span><span class="optional-tag">Optional</span></div>
+        <div class="field-group">
+          <label class="field-label">Anything else you'd like us to know before we connect?</label>
+          <textarea id="f-notes" placeholder="e.g. We've tried other software before and it didn't stick because the team hated the UI. We need something simple. Our budget is roughly $X/month…" style="min-height:90px"></textarea>
+        </div>
+        <div class="field-hint">
+          Your answers are sent directly to Wiremu at Synk. We don't share your information with third parties.
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <button class="btn-ghost" onclick="prevStep()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Back
+        </button>
+        <div class="form-nav-right">
+          <button class="btn-primary" onclick="submitForm()" id="submit-btn">
+            Submit My Profile
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /form-body -->
+</div><!-- /screen-form -->
+
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 3: COMPLETION
+══════════════════════════════════════════════ -->
+<div id="screen-complete" class="screen">
+  <div class="complete-inner stagger">
+
+    <div class="complete-icon">
+      <svg viewBox="0 0 24 24" fill="none">
+        <polyline points="20 6 9 17 4 12" stroke-dasharray="40" stroke-dashoffset="0"
+          style="animation: check-draw 0.5s ease-out 0.3s both; stroke-dashoffset: 40;"/>
+      </svg>
+    </div>
+
+    <h2 class="complete-title">You're all set, <span id="complete-name">—</span></h2>
+    <p class="complete-subtitle" id="complete-sub">
+      Your site profile has been received. Wiremu will review your answers and be in touch within one business day.
+    </p>
+
+    <!-- KPI preview: "what Synk could save you" -->
+    <div class="kpi-preview" id="kpi-preview-section">
+      <div class="kpi-preview-card c-accent">
+        <div class="kpi-preview-label">Hours saved / month</div>
+        <div class="kpi-preview-value" id="kpi-hours-saved">—</div>
+        <div class="kpi-preview-sub">estimated automation potential</div>
+      </div>
+      <div class="kpi-preview-card c-success">
+        <div class="kpi-preview-label">Go-live target</div>
+        <div class="kpi-preview-value">≤ 2 weeks</div>
+        <div class="kpi-preview-sub">from first call to live data</div>
+      </div>
+      <div class="kpi-preview-card c-warning">
+        <div class="kpi-preview-label">Industries matched</div>
+        <div class="kpi-preview-value" id="kpi-industry">—</div>
+        <div class="kpi-preview-sub">Synk vertical pre-built</div>
+      </div>
+    </div>
+
+    <!-- Summary of their answers -->
+    <div class="summary-card">
+      <div class="summary-header">
+        <span>Your Site Profile Summary</span>
+        <span id="summary-date"></span>
+      </div>
+      <div class="summary-body" id="summary-body">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+    <!-- What happens next -->
+    <div class="next-steps">
+      <div class="next-steps-title">What Happens Next</div>
+      <div class="next-step">
+        <div class="next-step-num">1</div>
+        <div class="next-step-content">
+          <div class="next-step-title">Review (within 24hrs)</div>
+          <div class="next-step-desc">Wiremu reviews your profile and maps it to the right Synk vertical and adapter configuration.</div>
+        </div>
+      </div>
+      <div class="next-step">
+        <div class="next-step-num">2</div>
+        <div class="next-step-content">
+          <div class="next-step-title">Discovery Call (30 min)</div>
+          <div class="next-step-desc">A short call to walk through your site setup, confirm the approach, and answer any questions. No sales pitch — just scoping.</div>
+        </div>
+      </div>
+      <div class="next-step">
+        <div class="next-step-num">3</div>
+        <div class="next-step-content">
+          <div class="next-step-title">Live in Under Two Weeks</div>
+          <div class="next-step-desc">Synk configures your deployment, connects to your data sources, and hands you a live dashboard. Typical timeline: 1–2 weeks.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="complete-actions">
+      <a href="index.html" class="btn-primary" style="text-decoration:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        Explore Project Synk
+      </a>
+      <a href="mailto:wiremu.lawrencehrcl@gmail.com?subject=Synk%20Enquiry" class="btn-secondary" style="text-decoration:none">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,12 2,6"/></svg>
+        Email Wiremu Directly
+      </a>
+      <button class="btn-secondary" onclick="downloadSummary()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download Summary
+      </button>
+    </div>
+
+    <div style="margin-top:32px;padding-top:24px;border-top:1px solid var(--border-subtle)">
+      <p style="font-family:var(--font-mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--foreground-dim);text-align:center">
+        Synk · Built for NZ &amp; AUS Industrial Operations · <a href="mailto:wiremu.lawrencehrcl@gmail.com" style="color:var(--accent);text-decoration:none">wiremu.lawrencehrcl@gmail.com</a>
+      </p>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+
+// ── State ─────────────────────────────────────
+let currentStep = 0;
+const TOTAL_STEPS = 5;
+
+// Chip selections
+const chipSelections = { pain: [], goals: [], capture: [] };
+const radioSelections = { timeline: null, dashboards: null };
+
+// ── Chip toggling ──────────────────────────────
+function toggleChip(el, group) {
+  el.classList.toggle('selected');
+  const label = el.textContent.trim().replace(/^[\s\S]{1}/, '').trim(); // strip check box char
+  const text = el.innerText.replace(/[\s\S]{0,1}$/, '').trim();
+  // Just store the element text
+  if (!chipSelections[group]) chipSelections[group] = [];
+  const idx = chipSelections[group].indexOf(el.textContent.trim());
+  if (el.classList.contains('selected')) {
+    chipSelections[group].push(el.textContent.trim());
+  } else {
+    chipSelections[group] = chipSelections[group].filter(v => v !== el.textContent.trim());
+  }
+}
+
+function getChipsSelected(containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return [];
+  return Array.from(container.querySelectorAll('.chip-option.selected'))
+    .map(el => el.textContent.trim().replace(/\s+/g,' '));
+}
+
+// ── Radio selections ───────────────────────────
+function selectRadio(el, group) {
+  const container = el.closest('.radio-grid') || el.parentElement;
+  container.querySelectorAll('.radio-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  radioSelections[group] = el.querySelector('.radio-title')?.textContent?.trim() || el.textContent.trim();
+}
+
+function getRadioSelected(containerId) {
+  const sel = document.querySelector(`#${containerId} .radio-option.selected`);
+  return sel ? (sel.querySelector('.radio-title')?.textContent?.trim() || sel.textContent.trim()) : null;
+}
+
+// ── Navigation ────────────────────────────────
+function startForm() {
+  document.getElementById('screen-hero').classList.remove('active');
+  document.getElementById('screen-form').classList.add('active');
+  document.getElementById('form-header').style.display = 'block';
+  window.scrollTo(0,0);
+  updateProgress();
+}
+
+function nextStep() {
+  if (!validateStep(currentStep)) return;
+  if (currentStep < TOTAL_STEPS - 1) {
+    goToStep(currentStep + 1);
+  }
+}
+
+function prevStep() {
+  if (currentStep > 0) goToStep(currentStep - 1);
+}
+
+function goToStep(n) {
+  document.getElementById(`step-${currentStep}`).classList.remove('active');
+  currentStep = n;
+  const panel = document.getElementById(`step-${currentStep}`);
+  panel.classList.add('active');
+  // Restart stagger animations
+  panel.querySelectorAll('.stagger > *').forEach((el, i) => {
+    el.style.animation = 'none';
+    el.offsetHeight;
+    el.style.animation = '';
+    el.style.animationDelay = `${i * 60}ms`;
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateProgress();
+}
+
+function updateProgress() {
+  const pct = ((currentStep + 1) / TOTAL_STEPS) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `Step ${currentStep + 1} of ${TOTAL_STEPS}`;
+  for (let i = 0; i < TOTAL_STEPS; i++) {
+    const dot = document.getElementById(`dot-${i}`);
+    if (!dot) continue;
+    dot.classList.remove('active', 'done');
+    if (i < currentStep) dot.classList.add('done');
+    else if (i === currentStep) dot.classList.add('active');
+  }
+}
+
+// ── Validation ─────────────────────────────────
+function validateStep(step) {
+  const required = {
+    0: [
+      { id: 'f-company',  label: 'company name' },
+      { id: 'f-location', label: 'location' },
+      { id: 'f-industry', label: 'industry' },
+    ],
+    4: [
+      { id: 'f-name',  label: 'your name' },
+      { id: 'f-email', label: 'email address' },
+    ],
+  };
+  const fields = required[step] || [];
+  for (const f of fields) {
+    const el = document.getElementById(f.id);
+    if (!el || !el.value.trim()) {
+      el?.focus();
+      el?.style.setProperty('border-color', 'var(--danger)');
+      setTimeout(() => el?.style.removeProperty('border-color'), 2000);
+      showToast(`Please enter your ${f.label}.`);
+      return false;
+    }
+  }
+  if (step === 4) {
+    const email = document.getElementById('f-email')?.value;
+    if (!/\S+@\S+\.\S+/.test(email)) {
+      showToast('Please enter a valid email address.');
+      return false;
+    }
+  }
+  return true;
+}
+
+// ── Toast ──────────────────────────────────────
+function showToast(msg) {
+  const existing = document.getElementById('toast');
+  if (existing) existing.remove();
+  const t = document.createElement('div');
+  t.id = 'toast';
+  t.textContent = msg;
+  Object.assign(t.style, {
+    position: 'fixed', bottom: '24px', left: '50%', transform: 'translateX(-50%)',
+    background: '#f87171', color: 'white', padding: '10px 20px',
+    borderRadius: '8px', fontSize: '13px', fontWeight: '600',
+    zIndex: '9999', animation: 'fade-in 0.3s ease-out',
+    fontFamily: 'var(--font-sans)', whiteSpace: 'nowrap',
+    boxShadow: '0 4px 20px rgba(0,0,0,0.4)',
+  });
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ── Submit ─────────────────────────────────────
+function submitForm() {
+  if (!validateStep(4)) return;
+
+  const btn = document.getElementById('submit-btn');
+  btn.textContent = 'Sending…';
+  btn.disabled = true;
+
+  // Simulate submission (in production: POST to a form handler)
+  setTimeout(() => {
+    openEmailDraft(); // Open mailto with full summary
+    showCompletion();
+  }, 800);
+}
+
+function collectData() {
+  return {
+    company:       document.getElementById('f-company')?.value?.trim() || '—',
+    site:          document.getElementById('f-site')?.value?.trim() || '—',
+    location:      document.getElementById('f-location')?.value?.trim() || '—',
+    industry:      document.getElementById('f-industry')?.value || '—',
+    size:          document.getElementById('f-size')?.value || '—',
+    years:         document.getElementById('f-years')?.value || '—',
+    painPoints:    getChipsSelected('chips-pain'),
+    hoursPerWeek:  document.getElementById('f-hours')?.value || '5',
+    painDetail:    document.getElementById('f-pain-detail')?.value?.trim() || '',
+    goals:         getChipsSelected('chips-goals'),
+    timeline:      getRadioSelected('radio-timeline') || '—',
+    urgency:       document.getElementById('f-urgency')?.value?.trim() || '',
+    capture:       getChipsSelected('chips-capture'),
+    systems:       document.getElementById('f-systems')?.value?.trim() || '',
+    dashboards:    getRadioSelected('radio-dashboards') || '—',
+    setupNotes:    document.getElementById('f-setup-notes')?.value?.trim() || '',
+    name:          document.getElementById('f-name')?.value?.trim() || '',
+    title:         document.getElementById('f-title')?.value?.trim() || '',
+    email:         document.getElementById('f-email')?.value?.trim() || '',
+    phone:         document.getElementById('f-phone')?.value?.trim() || '',
+    callTime:      document.getElementById('f-calltime')?.value || '',
+    notes:         document.getElementById('f-notes')?.value?.trim() || '',
+    submittedAt:   new Date().toISOString(),
+  };
+}
+
+function openEmailDraft() {
+  const d = collectData();
+  const subject = encodeURIComponent(`Synk Onboarding — ${d.company}`);
+  const body = encodeURIComponent([
+    `NEW SYNK SITE PROFILE`,
+    `Submitted: ${new Date().toLocaleString('en-NZ')}`,
+    ``,
+    `── BUSINESS ──────────────────────`,
+    `Company:       ${d.company}`,
+    `Site:          ${d.site}`,
+    `Location:      ${d.location}`,
+    `Industry:      ${d.industry}`,
+    `Size:          ${d.size}`,
+    `Years:         ${d.years}`,
+    ``,
+    `── CURRENT CHALLENGES ────────────`,
+    `Pain points:   ${d.painPoints.join(', ') || 'None selected'}`,
+    `Hours/week:    ${d.hoursPerWeek} hrs on manual admin`,
+    `Detail:        ${d.painDetail || '—'}`,
+    ``,
+    `── GOALS ─────────────────────────`,
+    `Outcomes:      ${d.goals.join(', ') || 'None selected'}`,
+    `Timeline:      ${d.timeline}`,
+    `Urgency:       ${d.urgency || '—'}`,
+    ``,
+    `── TECH SETUP ────────────────────`,
+    `Capture:       ${d.capture.join(', ') || 'None selected'}`,
+    `Systems:       ${d.systems || '—'}`,
+    `Dashboards:    ${d.dashboards}`,
+    `Setup notes:   ${d.setupNotes || '—'}`,
+    ``,
+    `── CONTACT ───────────────────────`,
+    `Name:          ${d.name}`,
+    `Title:         ${d.title}`,
+    `Email:         ${d.email}`,
+    `Phone:         ${d.phone || '—'}`,
+    `Best call:     ${d.callTime || '—'}`,
+    `Notes:         ${d.notes || '—'}`,
+  ].join('\n'));
+
+  window.location.href = `mailto:wiremu.lawrencehrcl@gmail.com?subject=${subject}&body=${body}`;
+}
+
+function showCompletion() {
+  document.getElementById('screen-form').classList.remove('active');
+  document.getElementById('form-header').style.display = 'none';
+  document.getElementById('screen-complete').classList.add('active');
+  window.scrollTo(0,0);
+
+  const d = collectData();
+
+  // Save intake data to localStorage so the analysis page can read it
+  try {
+    localStorage.setItem('synk_intake', JSON.stringify({ ...d, submittedAt: new Date().toISOString() }));
+  } catch(e) {};
+
+  // Personalise
+  document.getElementById('complete-name').textContent = d.name.split(' ')[0] || 'there';
+  document.getElementById('complete-sub').innerHTML =
+    `Your profile for <strong>${d.company}</strong> has been received. Wiremu will review your answers and reach out to <strong>${d.email}</strong> within one business day.`;
+
+  // KPIs
+  const monthHours = Math.round(parseInt(d.hoursPerWeek) * 4 * 0.7);
+  document.getElementById('kpi-hours-saved').textContent = `~${monthHours}`;
+
+  const industryMap = {
+    'Quarry / Aggregate': 'Quarry',
+    'Cement / Concrete Production': 'Cement',
+    'Logistics / Transport': 'Logistics',
+    'Manufacturing': 'Mfg',
+    'Mining': 'Mining',
+  };
+  document.getElementById('kpi-industry').textContent = industryMap[d.industry] || 'Industrial';
+
+  // Summary date
+  document.getElementById('summary-date').textContent = new Date().toLocaleDateString('en-NZ', { day:'numeric', month:'short', year:'numeric' });
+
+  // Summary rows
+  const rows = [
+    ['Company', d.company],
+    ['Location', d.location],
+    ['Industry', d.industry],
+    ['Size', d.size],
+    ['Pain points', d.painPoints.slice(0,3).join(', ') + (d.painPoints.length > 3 ? ` +${d.painPoints.length-3} more` : '') || '—'],
+    ['Hours on admin', `~${d.hoursPerWeek} hrs / week`],
+    ['Key goals', d.goals.slice(0,2).join(', ') + (d.goals.length > 2 ? ` +${d.goals.length-2} more` : '') || '—'],
+    ['Timeline', d.timeline],
+    ['Data capture', d.capture.slice(0,2).join(', ') + (d.capture.length > 2 ? ` +${d.capture.length-2} more` : '') || '—'],
+    ['Contact', `${d.name}${d.title ? ', ' + d.title : ''}`],
+  ];
+
+  document.getElementById('summary-body').innerHTML = rows.map(([k,v]) => `
+    <div class="summary-row">
+      <div class="summary-key">${k}</div>
+      <div class="summary-value"><strong>${v}</strong></div>
+    </div>`).join('');
+}
+
+// ── Download Summary ───────────────────────────
+function downloadSummary() {
+  const d = collectData();
+  const lines = [
+    `SYNK — SITE PROFILE SUMMARY`,
+    `Generated: ${new Date().toLocaleString('en-NZ')}`,
+    ``,
+    `COMPANY: ${d.company}`,
+    `LOCATION: ${d.location}`,
+    `INDUSTRY: ${d.industry}`,
+    `SIZE: ${d.size}`,
+    `YEARS OPERATING: ${d.years}`,
+    ``,
+    `PAIN POINTS (${d.painPoints.length} selected):`,
+    d.painPoints.map(p => `  - ${p}`).join('\n') || '  None selected',
+    ``,
+    `ADMIN HOURS/WEEK: ${d.hoursPerWeek}`,
+    d.painDetail ? `DETAIL: ${d.painDetail}` : '',
+    ``,
+    `GOALS (${d.goals.length} selected):`,
+    d.goals.map(g => `  - ${g}`).join('\n') || '  None selected',
+    `TIMELINE: ${d.timeline}`,
+    d.urgency ? `URGENCY: ${d.urgency}` : '',
+    ``,
+    `DATA CAPTURE:`,
+    d.capture.map(c => `  - ${c}`).join('\n') || '  None selected',
+    d.systems ? `SYSTEMS: ${d.systems}` : '',
+    `EXISTING DASHBOARDS: ${d.dashboards}`,
+    ``,
+    `CONTACT: ${d.name}${d.title ? ', ' + d.title : ''}`,
+    `EMAIL: ${d.email}`,
+    d.phone ? `PHONE: ${d.phone}` : '',
+    d.callTime ? `BEST TIME: ${d.callTime}` : '',
+    d.notes ? `NOTES: ${d.notes}` : '',
+  ].filter(l => l !== undefined).join('\n');
+
+  const blob = new Blob([lines], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `synk-profile-${d.company.replace(/\s+/g,'-').toLowerCase()}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+</script>
+
+<!-- ══════════════════════════════════════════════
+     NETWORK BACKGROUND (matches the showcase)
+══════════════════════════════════════════════ -->
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(pointer:fine)').matches;
+  var canvas = document.getElementById('flow'); if(!canvas) return;
+  var ctx = canvas.getContext('2d');
+  var dpr = Math.min(window.devicePixelRatio||1, 2);
+  var W,H, netNodes=[], pulses=[], maxDist=160, lastSpawn=0, running=true, animate=!reduce;
+  var mouse={x:-9999,y:-9999,on:false};
+  function rnd(a,b){ return a+Math.random()*(b-a); }
+  function col(t,a){ return t ? 'rgba(230,181,102,'+a+')' : 'rgba(70,224,192,'+a+')'; }
+  function build(){
+    var count=Math.max(22, Math.min(80, Math.floor(W*H/24000)));
+    netNodes=[];
+    for(var i=0;i<count;i++){ var hub=Math.random()<0.16;
+      netNodes.push({ x:Math.random()*W, y:Math.random()*H, vx:rnd(-0.15,0.15), vy:rnd(-0.15,0.15),
+        r: hub?rnd(2.6,3.8):rnd(1,1.9), hub:hub, tone:Math.random()<0.42?1:0 }); }
+    maxDist=Math.min(185,Math.max(125,W/9)); pulses=[]; lastSpawn=0;
+  }
+  function size(){ W=innerWidth; H=innerHeight;
+    canvas.width=Math.floor(W*dpr); canvas.height=Math.floor(H*dpr);
+    canvas.style.width=W+'px'; canvas.style.height=H+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0); build(); }
+  function nearest(i){ var best=-1, bd=maxDist*maxDist;
+    for(var j=0;j<netNodes.length;j++){ if(j===i) continue;
+      var dx=netNodes[j].x-netNodes[i].x, dy=netNodes[j].y-netNodes[i].y, d=dx*dx+dy*dy;
+      if(d<bd){ bd=d; best=j; } } return best; }
+  document.addEventListener('visibilitychange', function(){ running=!document.hidden; if(running&&animate) requestAnimationFrame(frame); });
+  if(fine){ window.addEventListener('pointermove', function(e){ mouse.x=e.clientX; mouse.y=e.clientY; mouse.on=true; });
+    document.addEventListener('mouseleave', function(){ mouse.on=false; }); }
+  function frame(now){
+    if(!running) return;
+    ctx.clearRect(0,0,W,H);
+    var i,j,n,dx,dy,dist;
+    if(animate){ for(i=0;i<netNodes.length;i++){ n=netNodes[i]; n.x+=n.vx; n.y+=n.vy;
+      if(n.x<-10){n.x=-10;n.vx*=-1;} else if(n.x>W+10){n.x=W+10;n.vx*=-1;}
+      if(n.y<-10){n.y=-10;n.vy*=-1;} else if(n.y>H+10){n.y=H+10;n.vy*=-1;} } }
+    ctx.lineWidth=1;
+    for(i=0;i<netNodes.length;i++){ for(j=i+1;j<netNodes.length;j++){
+      dx=netNodes[i].x-netNodes[j].x; dy=netNodes[i].y-netNodes[j].y; dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<maxDist){ ctx.strokeStyle='rgba(118,168,158,'+((1-dist/maxDist)*0.15)+')';
+        ctx.beginPath(); ctx.moveTo(netNodes[i].x,netNodes[i].y); ctx.lineTo(netNodes[j].x,netNodes[j].y); ctx.stroke(); } } }
+    if(mouse.on){ var md=maxDist*1.15;
+      for(i=0;i<netNodes.length;i++){ dx=netNodes[i].x-mouse.x; dy=netNodes[i].y-mouse.y; dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist<md){ ctx.strokeStyle=col(0,(1-dist/md)*0.45); ctx.lineWidth=1;
+          ctx.beginPath(); ctx.moveTo(netNodes[i].x,netNodes[i].y); ctx.lineTo(mouse.x,mouse.y); ctx.stroke(); } }
+      ctx.fillStyle=col(0,0.9); ctx.beginPath(); ctx.arc(mouse.x,mouse.y,3,0,7); ctx.fill(); }
+    for(i=0;i<netNodes.length;i++){ n=netNodes[i];
+      if(n.hub){ var rg=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r*4.5);
+        rg.addColorStop(0,col(n.tone,0.45)); rg.addColorStop(1,col(n.tone,0));
+        ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(n.x,n.y,n.r*4.5,0,7); ctx.fill(); }
+      ctx.fillStyle=col(n.tone, n.hub?0.95:0.55); ctx.beginPath(); ctx.arc(n.x,n.y,n.r,0,7); ctx.fill(); }
+    if(animate && now-lastSpawn>500 && pulses.length<11 && netNodes.length>2){
+      var s=Math.floor(Math.random()*netNodes.length), t=nearest(s);
+      if(t>=0) pulses.push({a:s,b:t,p:0,sp:rnd(0.006,0.012)}); lastSpawn=now; }
+    for(i=pulses.length-1;i>=0;i--){ var pu=pulses[i]; var A=netNodes[pu.a], B=netNodes[pu.b];
+      if(!A||!B){ pulses.splice(i,1); continue; }
+      if(animate) pu.p+=pu.sp; if(pu.p>=1){ pulses.splice(i,1); continue; }
+      var px=A.x+(B.x-A.x)*pu.p, py=A.y+(B.y-A.y)*pu.p;
+      var pg=ctx.createRadialGradient(px,py,0,px,py,7);
+      pg.addColorStop(0,'rgba(70,224,192,0.85)'); pg.addColorStop(1,'rgba(70,224,192,0)');
+      ctx.fillStyle=pg; ctx.beginPath(); ctx.arc(px,py,7,0,7); ctx.fill();
+      ctx.fillStyle='rgba(224,255,247,0.95)'; ctx.beginPath(); ctx.arc(px,py,1.6,0,7); ctx.fill(); }
+    if(animate) requestAnimationFrame(frame);
+  }
+  size(); frame(0); if(animate) requestAnimationFrame(frame);
+  var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt=setTimeout(function(){ size(); frame(0); },200); });
+})();
+</script>
+</body>
+</html>
