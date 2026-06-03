@@ -152,7 +152,7 @@
   .anim-h .word-i{display:inline-block;opacity:0;transform:translateY(.5em);
     transition:opacity .6s var(--ease),transform .6s var(--ease)}
   .anim-h.in .word-i{opacity:1;transform:none}
-  @media (prefers-reduced-motion: reduce){.anim-h .word-i{opacity:1;transform:none;transition:none}}
+  @media (prefers-reduced-motion: reduce){.anim-h .word-i{transform:none}}  /* fade in (opacity), no rise */
 
   /* ---------- problem ---------- */
   .gap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
@@ -509,6 +509,8 @@
   @media (prefers-reduced-motion: reduce){
     .reveal{opacity:1;transform:none}
     .rail-pulse::after{animation:none}
+    .d-page.active{animation:none}   /* demo: instant page swap, no slide */
+    .demo-cursor{display:none}       /* no static fake cursor when it isn't gliding */
   }
 
   /* mobile (placed LAST so it wins source-order): drop heavy compositing + freeze ambient motion for smooth scroll */
@@ -1392,11 +1394,12 @@
   var cx=screen.clientWidth*0.5, cy=screen.clientHeight*0.42;
   cursor.style.transform='translate('+cx+'px,'+cy+'px)';
   function moveTo(el, done){
+    if(reduce){ done(); return; }  // reduce-motion: skip the cursor glide, advance instantly
     var sr=screen.getBoundingClientRect(), tr=el.getBoundingClientRect();
     var tx=tr.left-sr.left+tr.width*0.5, ty=tr.top-sr.top+tr.height*0.5, sx=cx, sy=cy;
     tween(820, function(e){ cx=sx+(tx-sx)*e; cy=sy+(ty-sy)*e; cursor.style.transform='translate('+cx+'px,'+cy+'px)'; }, done);
   }
-  function clickFx(){ cursor.classList.remove('click'); void cursor.offsetWidth; cursor.classList.add('click'); }
+  function clickFx(){ if(reduce) return; cursor.classList.remove('click'); void cursor.offsetWidth; cursor.classList.add('click'); }
 
   // ----- pages -----
   var pages={
@@ -1590,7 +1593,7 @@
     var el=targetFor(sc);
     if(!el){ si=(si+1)%scenes.length; schedule(); return; }
     moveTo(el, function(){
-      if(sc.t==='tab'){ clickFx(); setActiveTab(sc.k); applyData(sc.k); }
+      if(sc.t==='tab'){ clickFx(); setActiveTab(sc.k); applyData(sc.k, reduce); }
       else if(sc.t==='nav'){ clickFx(); setPage(sc.p); }
       else if(sc.t==='mode'){ clickFx(); var f=screen.querySelector('.d-navpill[data-mode="'+sc.m+'"]'); setPage(f?f.getAttribute('data-page'):'overview'); }
       else if(sc.t==='hover'){ showTip(true); }
@@ -1601,7 +1604,7 @@
 
   // seed overview = MONTH (admin layer; hides production pills)
   setMode('admin'); applyData('MONTH', true); setActiveTab('MONTH'); setPage('overview');
-  if(reduce) return;
+  // reduce-motion: keep cycling (motion-light) — moveTo/clickFx no-op the cursor, applyData is instant
   if('IntersectionObserver' in window){
     var io=new IntersectionObserver(function(es){ es.forEach(function(en){
       if(en.isIntersecting){ if(!running){ running=true; schedule(); } }
@@ -1620,7 +1623,7 @@
   var heads = document.querySelectorAll('.sec-head h2, .final h2');
   for(var k=0;k<heads.length;k++){
     var h = heads[k];
-    if(!reduce){
+    {  // split into words always (reduce-motion gets a gentle opacity fade via CSS)
       var i = 0, nodes = [].slice.call(h.childNodes);
       h.innerHTML = '';
       for(var n=0;n<nodes.length;n++){
