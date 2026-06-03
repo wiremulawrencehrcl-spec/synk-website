@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Project Synk — The Operating System for the Physical Economy</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='none' stroke='%23E6B566' stroke-width='2'/><circle cx='16' cy='16' r='7' fill='none' stroke='%2346E0C0' stroke-width='2'/></svg>" />
 <meta name="description" content="Project Synk is the operational automation platform for industrial sites. Every system and signal in one live view, with the daily admin running itself. Live in production today." />
 <meta property="og:title" content="Project Synk — The Operating System for the Physical Economy" />
 <meta property="og:description" content="Your operation, automated. Every system and signal on one live platform — running the daily admin and flagging what needs a human. Live in production at two industrial sites." />
@@ -80,6 +81,13 @@
     transform:translate(-50%,-50%);left:50%;top:30%;
     background:radial-gradient(circle, rgba(246,206,134,.10), transparent 60%);
     transition:opacity .6s ease;mix-blend-mode:screen}
+
+  /* mobile: drop the heavy background compositing (blur + blend) so scroll + animations stay smooth */
+  @media (max-width:820px){
+    .aurora{display:none}
+    .grain{display:none}
+    .spot{display:none}
+  }
 
   /* ---------- layout ---------- */
   .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px;position:relative}
@@ -1238,7 +1246,8 @@
     return best;
   }
 
-  var running=true, animate=!reduce;
+  var mobile = window.matchMedia('(max-width:820px)').matches;
+  var running=true, animate=!reduce && !mobile;  // mobile: draw the network once, no rAF loop
   document.addEventListener('visibilitychange', function(){
     running=!document.hidden; if(running && animate) requestAnimationFrame(frame);
   });
