@@ -1,5 +1,7 @@
 # Project Synk — Website Content (editable)
 
+> **Retired 8 Dec 2026. Not the source of truth.** This June copy is out of date (old fonts, old positioning). The live site is the `synk-showcase` repo. Brand rules: the brain's `context/design-system.md`. Who we sell to: the brain's `context/audience.md`.
+
 This is the **source-of-truth copy** for the Synk marketing site (`index.html`) and the
 customer onboarding (`onboarding.html`). Edit any value, add comments, then hand it back —
 I'll apply your changes to the live pages.
